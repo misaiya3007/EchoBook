@@ -1,0 +1,10 @@
+.agents/
+.venv/
+data/jobs/
+data/real-engine-test/
+outputs/
+release/
+models/
+engine/bin/
+__pycache__/
+*.pyc

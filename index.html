@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0d12">
+  <title>回声簿 · 本地练歌机</title>
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="回声簿首页"><span class="brand-mark">回</span><span><strong>回声簿</strong><small>ECHO BOOK / LOCAL KARAOKE</small></span></a>
+    <div class="engine-state" id="engineState"><i></i><span>正在连接本地引擎</span></div>
+  </header>
+
+  <main class="workspace">
+    <section class="setup-view" id="setupView">
+      <div class="setup-copy">
+        <p class="kicker">只做需要的两件事</p>
+        <h1>分离伴奏，<br><em>匹配歌词。</em></h1>
+        <p class="intro">选择一首本地完整版音乐。音频仅由这台电脑分离；联网时只发送歌曲信息，用于查找带时间轴的歌词。</p>
+        <div class="privacy-strip"><span>音频</span><strong>始终留在本机</strong><span>联网内容</span><strong>曲名 · 歌手 · 专辑 · 时长</strong></div>
+      </div>
+
+      <div class="import-card">
+        <input id="audioInput" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg" hidden>
+        <button class="drop-zone" id="dropZone" type="button">
+          <span class="upload-symbol">＋</span>
+          <strong>选择本地音乐</strong>
+          <small>或将文件拖到这里 · MP3 / WAV / FLAC / M4A</small>
+        </button>
+
+        <div class="track-form" id="trackForm" hidden>
+          <div class="picked-file"><span>已选择</span><strong id="pickedFileName">未选择文件</strong><button id="changeFile" type="button">更换</button></div>
+          <label class="field field-wide"><span>歌曲名称 *</span><input id="titleInput" autocomplete="off" placeholder="例如：富士山下"></label>
+          <label class="field"><span>歌手</span><input id="artistInput" autocomplete="off" placeholder="填写后匹配更准确"></label>
+          <label class="field"><span>专辑</span><input id="albumInput" autocomplete="off" placeholder="可选"></label>
+          <button class="primary-action" id="startButton" type="button"><span>开始制作</span><small>伴奏分离 + 联网歌词</small></button>
+        </div>
+        <div class="engine-help" id="engineHelp" hidden>
+          <strong>本地分离引擎尚未就绪</strong>
+          <code>powershell -ExecutionPolicy Bypass -File .\scripts\install-engine.ps1</code>
+        </div>
+      </div>
+    </section>
+
+    <section class="process-view" id="processView" hidden aria-live="polite">
+      <div class="process-disc"><span>♫</span><i></i></div>
+      <p class="kicker">正在本机制作</p>
+      <h2 id="processTitle">读取音乐</h2>
+      <p id="processDetail">准备伴奏分离引擎</p>
+      <div class="progress-track"><i id="progressBar"></i></div>
+      <div class="process-meta"><span id="progressPercent">0%</span><span id="processFileName">歌曲文件</span></div>
+      <ol class="process-steps" id="processSteps">
+        <li data-stage="uploading">读取文件</li>
+        <li data-stage="separating">分离伴奏</li>
+        <li data-stage="matching">联网匹配歌词</li>
+        <li data-stage="completed">完成</li>
+      </ol>
+    </section>
+
+    <section class="player-view" id="playerView" hidden>
+      <header class="player-header">
+        <div>
+          <p class="kicker" id="playerStatus">伴奏与歌词已就绪</p>
+          <h2 id="playerTitle">歌曲名称</h2>
+          <p id="playerArtist">未知歌手</p>
+        </div>
+        <div class="header-actions">
+          <button id="openFolderButton" type="button">打开成品文件夹</button>
+          <button class="new-track" id="newTrackButton" type="button">处理另一首</button>
+        </div>
+      </header>
+
+      <div class="player-grid">
+        <aside class="deck-panel">
+          <div class="record-shell" aria-hidden="true">
+            <div class="record" id="record"><span>回</span></div>
+            <i class="tonearm"></i>
+          </div>
+          <div class="source-switch" aria-label="播放音轨">
+            <button class="active" data-source="accompaniment" type="button">伴奏</button>
+            <button data-source="vocals" type="button">人声参考</button>
+          </div>
+          <div class="result-path"><span>成品位置</span><strong id="outputPath">outputs</strong></div>
+        </aside>
+
+        <section class="lyrics-panel">
+          <div class="lyrics-toolbar">
+            <span id="lyricsSource">LRCLIB 同步歌词</span>
+            <div><button id="lyricsEarlier" type="button">歌词提前 0.5s</button><b id="lyricsOffset">0.0s</b><button id="lyricsLater" type="button">歌词延后 0.5s</button></div>
+          </div>
+          <div class="lyrics-window" id="lyricsWindow">
+            <div class="lyrics-list" id="lyricsList"></div>
+          </div>
+          <div class="lyrics-missing" id="lyricsMissing" hidden>
+            <strong>没有匹配到同步歌词</strong>
+            <p id="lyricsMissingDetail">检查歌曲名称和歌手后重新匹配，不会重新分离伴奏。</p>
+            <div class="retry-fields">
+              <input id="retryTitle" aria-label="歌曲名称" placeholder="歌曲名称">
+              <input id="retryArtist" aria-label="歌手" placeholder="歌手">
+              <input id="retryAlbum" aria-label="专辑" placeholder="专辑（可选）">
+              <button id="retryLyricsButton" type="button">重新联网匹配</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="transport">
+        <span class="time" id="currentTime">0:00</span>
+        <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+        <span class="time" id="durationTime">0:00</span>
+        <div class="transport-buttons">
+          <button id="backButton" type="button" aria-label="后退十秒">−10</button>
+          <button class="play-button" id="playButton" type="button" aria-label="播放">▶</button>
+          <button id="forwardButton" type="button" aria-label="前进十秒">+10</button>
+        </div>
+        <label class="volume-control"><span>音量</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="0.85"></label>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="audioPlayer" preload="metadata"></audio>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
